@@ -3,3 +3,7 @@ node_modules
 .env
 
 /generated/prisma
+
+# Credenciales de Google (nunca subir)
+config/google_client_secret.json
+client_secret*.json

@@ -714,3 +714,47 @@ CREATE TABLE carrito_temporal (
     fecha_agregado TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (material_id) REFERENCES materiales(id) ON DELETE CASCADE
 );
+
+-- public.password_reset_tokens definition (recuperación de contraseña)
+
+-- DROP TABLE public.password_reset_tokens;
+
+CREATE TABLE IF NOT EXISTS public.password_reset_tokens (
+	id uuid DEFAULT gen_random_uuid() NOT NULL,
+	user_id uuid NOT NULL,
+	token_hash text NOT NULL,
+	expires_at timestamptz NOT NULL,
+	used_at timestamptz NULL,
+	created_at timestamptz DEFAULT now() NOT NULL,
+	CONSTRAINT password_reset_tokens_pkey PRIMARY KEY (id),
+	CONSTRAINT password_reset_tokens_user_fkey FOREIGN KEY (user_id) REFERENCES public.perfiles_usuario(id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS password_reset_tokens_token_hash_key ON public.password_reset_tokens USING btree (token_hash);
+CREATE INDEX IF NOT EXISTS password_reset_tokens_user_id_idx ON public.password_reset_tokens USING btree (user_id);
+
+
+-- Verificación de correo y login con Google (2026-09-08)
+
+ALTER TABLE public.perfiles_usuario ADD COLUMN IF NOT EXISTS email_verificado bool DEFAULT false NOT NULL;
+ALTER TABLE public.perfiles_usuario ADD COLUMN IF NOT EXISTS fecha_verificacion timestamptz NULL;
+ALTER TABLE public.perfiles_usuario ADD COLUMN IF NOT EXISTS google_id text NULL;
+ALTER TABLE public.perfiles_usuario ADD COLUMN IF NOT EXISTS proveedor_auth text DEFAULT 'local'::text NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS perfiles_usuario_google_id_key ON public.perfiles_usuario USING btree (google_id) WHERE google_id IS NOT NULL;
+
+-- Los usuarios registrados antes de la verificación se consideran verificados
+UPDATE public.perfiles_usuario SET email_verificado = true, fecha_verificacion = COALESCE(fecha_verificacion, NOW()) WHERE email_verificado = false;
+
+-- DROP TABLE public.email_verification_tokens;
+
+CREATE TABLE IF NOT EXISTS public.email_verification_tokens (
+	id uuid DEFAULT gen_random_uuid() NOT NULL,
+	user_id uuid NOT NULL,
+	token_hash text NOT NULL,
+	expires_at timestamptz NOT NULL,
+	used_at timestamptz NULL,
+	created_at timestamptz DEFAULT now() NOT NULL,
+	CONSTRAINT email_verification_tokens_pkey PRIMARY KEY (id),
+	CONSTRAINT email_verification_tokens_user_fkey FOREIGN KEY (user_id) REFERENCES public.perfiles_usuario(id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS email_verification_tokens_token_hash_key ON public.email_verification_tokens USING btree (token_hash);
+CREATE INDEX IF NOT EXISTS email_verification_tokens_user_id_idx ON public.email_verification_tokens USING btree (user_id);
