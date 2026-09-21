@@ -3,6 +3,7 @@ const express = require('express')
 const router = express.Router()
 const {
     getSimulacrosByCourse,
+    getMisErrores,
     getSimulacroQuestions,
     submitSimulacro,
     getMyAttempts,
@@ -33,6 +34,9 @@ router.get('/course/:cursoId',
 )
 
 // Obtener preguntas de un simulacro para realizar
+// Repaso de mis errores (simulacro virtual 'errores'): resumen para el botón de la lista
+router.get('/errores/resumen', authenticateToken, getMisErrores)
+
 router.get('/:simulacroId/questions',
     authenticateToken,
     getSimulacroQuestions

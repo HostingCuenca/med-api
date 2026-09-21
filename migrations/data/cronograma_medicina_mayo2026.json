@@ -1,0 +1,836 @@
+{
+  "titulo": "EHEP CACES Mayo 2026 · Medicina",
+  "cohorte": "EHEPCACESMAYO 2026",
+  "etiqueta": "ABRIL MEDICINA",
+  "fechaInicio": "2026-04-01",
+  "fechaFin": "2026-05-29",
+  "fechaExamen": "2026-05-30",
+  "examenEtiqueta": "Examen EHEP CACES · 30/31 de mayo de 2026",
+  "origen": "CRONOGRAMA CACES MEDMAYO26 ABRIL.pdf",
+  "items": [
+    {
+      "fecha": "2026-04-01",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "HERIDAS QUIRÚRGICAS, CLASIFICACIÓN ASA Y QUEMADURAS",
+      "modalidad": "asincronica",
+      "orden": 1
+    },
+    {
+      "fecha": "2026-04-01",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "APENDICITIS, PATOLOGÍA DE VÍA BILIAR & PANCREATITIS",
+      "modalidad": "asincronica",
+      "orden": 2
+    },
+    {
+      "fecha": "2026-04-02",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "HERNIAS ABDOMINALES, HEMORROIDES Y PATOLOGÍA ANORRECTAL",
+      "modalidad": "asincronica",
+      "orden": 3
+    },
+    {
+      "fecha": "2026-04-02",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "OFTALMOLOGÍA – AMETROPÍAS, PRESBICIA, CONJUNTIVITIS, GLAUCOMA, UVEITIS, BLEFARITIS, ORZUELO, CHALAZIÓN",
+      "modalidad": "asincronica",
+      "orden": 4
+    },
+    {
+      "fecha": "2026-04-02",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "REFUERZO OFTALMOLOGÍA",
+      "modalidad": "en_vivo",
+      "orden": 5
+    },
+    {
+      "fecha": "2026-04-03",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "OTORRINOLARINGOLOGÍA – RINITIS ALÉRGICA, AMIGDALITIS, EPISTAXIS, OTITIS EXTERNA Y MEDIA AGUDA, SINUSITIS AGUDA Y VÉRTIGO",
+      "modalidad": "asincronica",
+      "orden": 6
+    },
+    {
+      "fecha": "2026-04-04",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "REFUERZO OTORRINOLARINGOLOGÍA",
+      "modalidad": "en_vivo",
+      "orden": 7
+    },
+    {
+      "fecha": "2026-04-05",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "TRAUMATOLOGÍA – FRACTURAS, LUXACIONES Y NEOPLASIAS",
+      "modalidad": "asincronica",
+      "orden": 8
+    },
+    {
+      "fecha": "2026-04-05",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "REFUERZO TRAUMATOLOGÍA",
+      "modalidad": "en_vivo",
+      "orden": 9
+    },
+    {
+      "fecha": "2026-04-06",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "UROLOGÍA – TRAUMA TESTICULAR, BALANITIS, VARICOCELE, HIDROCELE, EPIDIDIMITIS, FIMOSIS, PARAFIMOSIS, TORSIÓN TESTICULAR, HPB Y CA DE PRÓSTATA",
+      "modalidad": "en_vivo",
+      "orden": 10
+    },
+    {
+      "fecha": "2026-04-07",
+      "bloque": "1. Cirugía",
+      "seccion": "CIRUGÍA GENERAL Y ESPECIALIDADES QUIRÚRGICAS",
+      "titulo": "MISCELÁNEA DE CIRUGÍA",
+      "modalidad": "asincronica",
+      "orden": 11
+    },
+    {
+      "fecha": "2026-04-08",
+      "bloque": "2. Medicina Interna",
+      "seccion": "EMERGENCIAS CLÍNICAS",
+      "titulo": "SHOCK Y SÍNCOPE",
+      "modalidad": "asincronica",
+      "orden": 12
+    },
+    {
+      "fecha": "2026-04-08",
+      "bloque": "2. Medicina Interna",
+      "seccion": "EMERGENCIAS CLÍNICAS",
+      "titulo": "SOPORTE VITAL BÁSICO Y SOPORTE VITAL AVANZADO",
+      "modalidad": "asincronica",
+      "orden": 13
+    },
+    {
+      "fecha": "2026-04-09",
+      "bloque": "2. Medicina Interna",
+      "seccion": "EMERGENCIAS CLÍNICAS",
+      "titulo": "REFUERZO EMERGENCIAS",
+      "modalidad": "asincronica",
+      "orden": 14
+    },
+    {
+      "fecha": "2026-04-10",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEFROLOGÍA Y UROLOGÍA",
+      "titulo": "SÍNDROME NEFRÓTICO VS SÍNDROME NEFRÍTICO",
+      "modalidad": "asincronica",
+      "orden": 15
+    },
+    {
+      "fecha": "2026-04-10",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEFROLOGÍA Y UROLOGÍA",
+      "titulo": "INJURIA RENAL AGUDA & ENFERMEDAD RENAL CRÓNICA",
+      "modalidad": "asincronica",
+      "orden": 16
+    },
+    {
+      "fecha": "2026-04-10",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEFROLOGÍA Y UROLOGÍA",
+      "titulo": "SÍNDROME NEFRÓTICO VS SÍNDROME NEFRÍTICO",
+      "modalidad": "asincronica",
+      "orden": 17
+    },
+    {
+      "fecha": "2026-04-11",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEFROLOGÍA Y UROLOGÍA",
+      "titulo": "INFECCIONES DE TRACTO URINARIO",
+      "modalidad": "asincronica",
+      "orden": 18
+    },
+    {
+      "fecha": "2026-04-11",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEFROLOGÍA Y UROLOGÍA",
+      "titulo": "REPASO NEFROLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 19
+    },
+    {
+      "fecha": "2026-04-12",
+      "bloque": "2. Medicina Interna",
+      "seccion": "GASTROENTEROLOGÍA",
+      "titulo": "ERGE, ENFERMEDAD ÁCIDO PÉPTICA Y HELICOBACTER PYLORI",
+      "modalidad": "asincronica",
+      "orden": 20
+    },
+    {
+      "fecha": "2026-04-12",
+      "bloque": "2. Medicina Interna",
+      "seccion": "GASTROENTEROLOGÍA",
+      "titulo": "HEMORRAGIA DIGESTIVA ALTA, BAJA Y CA DIGESTIVO",
+      "modalidad": "asincronica",
+      "orden": 21
+    },
+    {
+      "fecha": "2026-04-13",
+      "bloque": "2. Medicina Interna",
+      "seccion": "GASTROENTEROLOGÍA",
+      "titulo": "ESTREÑIMIENTO Y PATOLOGÍAS HEPÁTICAS",
+      "modalidad": "asincronica",
+      "orden": 22
+    },
+    {
+      "fecha": "2026-04-13",
+      "bloque": "2. Medicina Interna",
+      "seccion": "GASTROENTEROLOGÍA",
+      "titulo": "REFUERZO GASTROENTEROLOGÍA (CROHN VS COLITIS)",
+      "modalidad": "asincronica",
+      "orden": 23
+    },
+    {
+      "fecha": "2026-04-14",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEUROLOGÍA",
+      "titulo": "SÍNDROME DE GUILLAIN BARRÉ, ESTATUS EPILÉPTICO, ENCEFALOPATÍA HEPÁTICA E INFECCIONES DEL SNC.",
+      "modalidad": "asincronica",
+      "orden": 24
+    },
+    {
+      "fecha": "2026-04-15",
+      "bloque": "2. Medicina Interna",
+      "seccion": "CARDIOLOGÍA",
+      "titulo": "ELECTROFISIOLOGÍA CARDÍACA E HIPERTENSIÓN ARTERIAL",
+      "modalidad": "asincronica",
+      "orden": 25
+    },
+    {
+      "fecha": "2026-04-15",
+      "bloque": "2. Medicina Interna",
+      "seccion": "CARDIOLOGÍA",
+      "titulo": "SCA, VALVULOPATÍAS E INSUFICIENCIA CARDÍACA",
+      "modalidad": "asincronica",
+      "orden": 26
+    },
+    {
+      "fecha": "2026-04-16",
+      "bloque": "2. Medicina Interna",
+      "seccion": "CARDIOLOGÍA",
+      "titulo": "REFUERZO CARDIOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 27
+    },
+    {
+      "fecha": "2026-04-17",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEUMOLOGÍA",
+      "titulo": "INFECCIONES RESPIRATORIAS ALTAS",
+      "modalidad": "asincronica",
+      "orden": 28
+    },
+    {
+      "fecha": "2026-04-17",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEUMOLOGÍA",
+      "titulo": "ASMA Y EPOC",
+      "modalidad": "asincronica",
+      "orden": 29
+    },
+    {
+      "fecha": "2026-04-17",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEUMOLOGÍA",
+      "titulo": "NEUMONÍAS",
+      "modalidad": "asincronica",
+      "orden": 30
+    },
+    {
+      "fecha": "2026-04-18",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEUMOLOGÍA",
+      "titulo": "DERRAME PLEURAL Y NEUMOTÓRAX",
+      "modalidad": "asincronica",
+      "orden": 31
+    },
+    {
+      "fecha": "2026-04-18",
+      "bloque": "2. Medicina Interna",
+      "seccion": "NEUMOLOGÍA",
+      "titulo": "TROMBOEMBOLIA PULMONAR & REPASO NEUMOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 32
+    },
+    {
+      "fecha": "2026-04-19",
+      "bloque": "2. Medicina Interna",
+      "seccion": "ENDOCRINOLOGÍA",
+      "titulo": "SÍNDROME METABÓLICO",
+      "modalidad": "asincronica",
+      "orden": 33
+    },
+    {
+      "fecha": "2026-04-19",
+      "bloque": "2. Medicina Interna",
+      "seccion": "ENDOCRINOLOGÍA",
+      "titulo": "HIPOTIROIDISMO VS HIPERTIROIDISMO",
+      "modalidad": "asincronica",
+      "orden": 34
+    },
+    {
+      "fecha": "2026-04-20",
+      "bloque": "2. Medicina Interna",
+      "seccion": "ENDOCRINOLOGÍA",
+      "titulo": "DIABETES MELLITUS I Y II",
+      "modalidad": "asincronica",
+      "orden": 35
+    },
+    {
+      "fecha": "2026-04-20",
+      "bloque": "2. Medicina Interna",
+      "seccion": "ENDOCRINOLOGÍA",
+      "titulo": "REFUERZO ENDOCRINOLOGÍA (SUPRARRENAL E HIPOFISIARIA)",
+      "modalidad": "asincronica",
+      "orden": 36
+    },
+    {
+      "fecha": "2026-04-21",
+      "bloque": "2. Medicina Interna",
+      "seccion": "DERMATOLOGÍA",
+      "titulo": "MANIFESTACIONES CUTÁNEAS DE ENFERMEDADES SISTÉMICAS",
+      "modalidad": "asincronica",
+      "orden": 37
+    },
+    {
+      "fecha": "2026-04-21",
+      "bloque": "2. Medicina Interna",
+      "seccion": "DERMATOLOGÍA",
+      "titulo": "ACNÉ, URTICARIA Y ANGIOEDEMA",
+      "modalidad": "asincronica",
+      "orden": 38
+    },
+    {
+      "fecha": "2026-04-22",
+      "bloque": "2. Medicina Interna",
+      "seccion": "DERMATOLOGÍA",
+      "titulo": "MICOSIS, ESCABIOSIS, PEDICULOSIS Y PIODERMITIS",
+      "modalidad": "asincronica",
+      "orden": 39
+    },
+    {
+      "fecha": "2026-04-22",
+      "bloque": "2. Medicina Interna",
+      "seccion": "DERMATOLOGÍA",
+      "titulo": "REFUERZO DERMATOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 40
+    },
+    {
+      "fecha": "2026-04-23",
+      "bloque": "2. Medicina Interna",
+      "seccion": "REUMATOLOGÍA",
+      "titulo": "LES, ARTRITIS REUMATOIDEA, ESPONDILITIS ANQUILOSANTE, ESCLEROSIS MÚLTIPLE Y SÍNDROME DE SJÖGREN.",
+      "modalidad": "asincronica",
+      "orden": 41
+    },
+    {
+      "fecha": "2026-04-23",
+      "bloque": "2. Medicina Interna",
+      "seccion": "REUMATOLOGÍA",
+      "titulo": "REPASO REUMATOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 42
+    },
+    {
+      "fecha": "2026-04-24",
+      "bloque": "2. Medicina Interna",
+      "seccion": "HEMATOLOGÍA",
+      "titulo": "ANEMIAS",
+      "modalidad": "asincronica",
+      "orden": 43
+    },
+    {
+      "fecha": "2026-04-24",
+      "bloque": "2. Medicina Interna",
+      "seccion": "HEMATOLOGÍA",
+      "titulo": "LINFOMAS, LEUCEMIAS Y SÍNDROMES MIELOPROLIFERATIVOS",
+      "modalidad": "asincronica",
+      "orden": 44
+    },
+    {
+      "fecha": "2026-04-25",
+      "bloque": "2. Medicina Interna",
+      "seccion": "HEMATOLOGÍA",
+      "titulo": "REFUERZO HEMATOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 45
+    },
+    {
+      "fecha": "2026-04-26",
+      "bloque": "2. Medicina Interna",
+      "seccion": "INFECTOLOGÍA",
+      "titulo": "INFECCIONES VULVOVAGINALES, TROPICALES Y ZOONÓTICAS",
+      "modalidad": "asincronica",
+      "orden": 46
+    },
+    {
+      "fecha": "2026-04-26",
+      "bloque": "2. Medicina Interna",
+      "seccion": "INFECTOLOGÍA",
+      "titulo": "INFECCIONES DE TRANSMISIÓN SEXUAL",
+      "modalidad": "asincronica",
+      "orden": 47
+    },
+    {
+      "fecha": "2026-04-27",
+      "bloque": "2. Medicina Interna",
+      "seccion": "INFECTOLOGÍA",
+      "titulo": "REPASO DE INFECTOLOGÍA + TUBERCULOSIS Y HIV",
+      "modalidad": "asincronica",
+      "orden": 48
+    },
+    {
+      "fecha": "2026-04-28",
+      "bloque": "3. Salud Mental",
+      "seccion": "CONDICIONES PSICOSOCIALES POR CICLOS DE VIDA",
+      "titulo": "RIESGO SUICIDA, TOXÍNDROMES Y SÍNDROMES DE ABSTINENCIA",
+      "modalidad": "asincronica",
+      "orden": 49
+    },
+    {
+      "fecha": "2026-04-29",
+      "bloque": "3. Salud Mental",
+      "seccion": "TRASTORNOS MENTALES",
+      "titulo": "TRASTORNO DEL ESPECTRO AUTISTA, TDAH, TRASTORNOS DE ANSIEDAD Y TRASTORNOS PSICÓTICOS",
+      "modalidad": "asincronica",
+      "orden": 50
+    },
+    {
+      "fecha": "2026-04-29",
+      "bloque": "3. Salud Mental",
+      "seccion": "TRASTORNOS MENTALES",
+      "titulo": "TRASTORNOS DEL ESTADO DE ÁNIMO, TRASTORNOS DE LA CONDUCTA ALIMENTARIA, TRASTORNOS NEUROCOGNITIVOS Y DEMENCIAS",
+      "modalidad": "asincronica",
+      "orden": 51
+    },
+    {
+      "fecha": "2026-04-30",
+      "bloque": "3. Salud Mental",
+      "seccion": "TRASTORNOS MENTALES",
+      "titulo": "MISCELÁNEA DE SALUD MENTAL",
+      "modalidad": "asincronica",
+      "orden": 52
+    },
+    {
+      "fecha": "2026-04-30",
+      "bloque": "3. Salud Mental",
+      "seccion": "TRASTORNOS MENTALES",
+      "titulo": "REFUERZO SALUD MENTAL",
+      "modalidad": "en_vivo",
+      "orden": 53
+    },
+    {
+      "fecha": "2026-05-01",
+      "bloque": "4. Pediatría",
+      "seccion": "NEONATOLOGÍA",
+      "titulo": "RECEPCIÓN DE RECIÉN NACIDO Y REANIMACIÓN NEONATAL",
+      "modalidad": "asincronica",
+      "orden": 54
+    },
+    {
+      "fecha": "2026-05-01",
+      "bloque": "4. Pediatría",
+      "seccion": "NEONATOLOGÍA",
+      "titulo": "HIPOGLICEMIA NEONATAL, ASFIXIA Y EHI",
+      "modalidad": "asincronica",
+      "orden": 55
+    },
+    {
+      "fecha": "2026-05-02",
+      "bloque": "4. Pediatría",
+      "seccion": "NEONATOLOGÍA",
+      "titulo": "SEPSIS NEONATAL",
+      "modalidad": "asincronica",
+      "orden": 56
+    },
+    {
+      "fecha": "2026-05-02",
+      "bloque": "4. Pediatría",
+      "seccion": "NEONATOLOGÍA",
+      "titulo": "ICTERICIA NEONATAL",
+      "modalidad": "asincronica",
+      "orden": 57
+    },
+    {
+      "fecha": "2026-05-03",
+      "bloque": "4. Pediatría",
+      "seccion": "NEONATOLOGÍA",
+      "titulo": "ANOMALÍAS CONGÉNITAS",
+      "modalidad": "asincronica",
+      "orden": 58
+    },
+    {
+      "fecha": "2026-05-03",
+      "bloque": "4. Pediatría",
+      "seccion": "NEONATOLOGÍA",
+      "titulo": "REFUERZO NEONATOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 59
+    },
+    {
+      "fecha": "2026-05-04",
+      "bloque": "4. Pediatría",
+      "seccion": "PEDIATRÍA",
+      "titulo": "ENFERMEDADES EXANTEMÁTICAS DE LA INFANCIA",
+      "modalidad": "asincronica",
+      "orden": 60
+    },
+    {
+      "fecha": "2026-05-04",
+      "bloque": "4. Pediatría",
+      "seccion": "PEDIATRÍA",
+      "titulo": "LÍQUIDOS EN PEDIATRÍA",
+      "modalidad": "asincronica",
+      "orden": 61
+    },
+    {
+      "fecha": "2026-05-05",
+      "bloque": "4. Pediatría",
+      "seccion": "PEDIATRÍA",
+      "titulo": "ESQUEMA DE VACUNACIÓN & ACTUALIZACIÓN 2025",
+      "modalidad": "asincronica",
+      "orden": 62
+    },
+    {
+      "fecha": "2026-05-05",
+      "bloque": "4. Pediatría",
+      "seccion": "PEDIATRÍA",
+      "titulo": "CRECIMIENTO Y DESARROLLO",
+      "modalidad": "asincronica",
+      "orden": 63
+    },
+    {
+      "fecha": "2026-05-06",
+      "bloque": "4. Pediatría",
+      "seccion": "PEDIATRÍA",
+      "titulo": "DIFICULTAD RESPIRATORIA EN EL RECIÉN NACIDO",
+      "modalidad": "asincronica",
+      "orden": 64
+    },
+    {
+      "fecha": "2026-05-06",
+      "bloque": "4. Pediatría",
+      "seccion": "PEDIATRÍA",
+      "titulo": "REFUERZO PEDIATRÍA",
+      "modalidad": "asincronica",
+      "orden": 65
+    },
+    {
+      "fecha": "2026-05-07",
+      "bloque": "5. Salud Pública",
+      "seccion": "ATENCIÓN PRIMARIA DE SALUD",
+      "titulo": "MAIS - FCI DEFINICIÓN, PRINCIPIOS, DETERMINANTES Y COMPONENTES",
+      "modalidad": "asincronica",
+      "orden": 66
+    },
+    {
+      "fecha": "2026-05-08",
+      "bloque": "5. Salud Pública",
+      "seccion": "EPIDEMIOLOGÍA E INVESTIGACIÓN EN SALUD",
+      "titulo": "EPIDEMIOLOGÍA – VIGILANCIA EPIDEMIOLÓGICA, CASOS, SIVE, INCIDENCIA, PREVALENCIA, MORBILIDAD, MORTALIDAD & LETALIDAD",
+      "modalidad": "asincronica",
+      "orden": 67
+    },
+    {
+      "fecha": "2026-05-09",
+      "bloque": "5. Salud Pública",
+      "seccion": "PROGRAMAS Y ESTRATEGIAS DEL MINISTERIO DE SALUD PÚBLICA",
+      "titulo": "MEDIDAS DE TENDENCIA CENTRAL Y DISPERSIÓN, INFERENCIA ESTADÍSTICA, TIPOS DE ESTUDIOS, PROGRAMAS & ESTRATEGIAS DEL MSP",
+      "modalidad": "asincronica",
+      "orden": 68
+    },
+    {
+      "fecha": "2026-05-09",
+      "bloque": "5. Salud Pública",
+      "seccion": "PROGRAMAS Y ESTRATEGIAS DEL MINISTERIO DE SALUD PÚBLICA",
+      "titulo": "MISCELÁNEA SALUD PÚBLICA",
+      "modalidad": "asincronica",
+      "orden": 69
+    },
+    {
+      "fecha": "2026-05-10",
+      "bloque": "5. Salud Pública",
+      "seccion": "PROGRAMAS Y ESTRATEGIAS DEL MINISTERIO DE SALUD PÚBLICA",
+      "titulo": "REPASO SALUD PÚBLICA",
+      "modalidad": "en_vivo",
+      "orden": 70
+    },
+    {
+      "fecha": "2026-05-11",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "GINECOLOGÍA",
+      "titulo": "AMENORREA PRIMARIA Y SECUNDARIA",
+      "modalidad": "asincronica",
+      "orden": 71
+    },
+    {
+      "fecha": "2026-05-11",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "GINECOLOGÍA",
+      "titulo": "EPI, DOLOR PÉLVICO Y DISMENORREA",
+      "modalidad": "asincronica",
+      "orden": 72
+    },
+    {
+      "fecha": "2026-05-12",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "GINECOLOGÍA",
+      "titulo": "SANGRADO UTERINO ANORMAL Y SOP",
+      "modalidad": "asincronica",
+      "orden": 73
+    },
+    {
+      "fecha": "2026-05-12",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "GINECOLOGÍA",
+      "titulo": "SÍNDROME CLIMATÉRICO Y CA DE MAMA",
+      "modalidad": "asincronica",
+      "orden": 74
+    },
+    {
+      "fecha": "2026-05-13",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "GINECOLOGÍA",
+      "titulo": "CA CERVICOUTERINO, CA DE OVARIO Y CA DE ENDOMETRIO",
+      "modalidad": "asincronica",
+      "orden": 75
+    },
+    {
+      "fecha": "2026-05-13",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "GINECOLOGÍA",
+      "titulo": "REFUERZO GINECOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 76
+    },
+    {
+      "fecha": "2026-05-14",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "OBSTETRICIA",
+      "titulo": "CAMBIOS FISIOLÓGICOS EN EL EMBARAZO, PLANIFICACIÓN FAMILIAR Y CONTROL PRENATAL",
+      "modalidad": "asincronica",
+      "orden": 77
+    },
+    {
+      "fecha": "2026-05-14",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "OBSTETRICIA",
+      "titulo": "INCOMPATIBILIDAD DE GRUPO (ABO) & FACTOR (RH)",
+      "modalidad": "asincronica",
+      "orden": 78
+    },
+    {
+      "fecha": "2026-05-15",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "OBSTETRICIA",
+      "titulo": "HEMORRAGIAS PRIMERA Y SEGUNDA MITAD DEL EMBARAZO",
+      "modalidad": "asincronica",
+      "orden": 79
+    },
+    {
+      "fecha": "2026-05-15",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "OBSTETRICIA",
+      "titulo": "TRASTORNOS HIPERTENSIVOS DEL EMBARAZO",
+      "modalidad": "asincronica",
+      "orden": 80
+    },
+    {
+      "fecha": "2026-05-16",
+      "bloque": "6. Ginecología y Obstetricia",
+      "seccion": "OBSTETRICIA",
+      "titulo": "MISCELÁNEA DE GINECOLOGÍA & OBSTETRICIA",
+      "modalidad": "asincronica",
+      "orden": 81
+    },
+    {
+      "fecha": "2026-05-17",
+      "bloque": "7. Bioética",
+      "seccion": "BIOÉTICA MÉDICA",
+      "titulo": "ÉTICA, MORAL, DEONTOLOGÍA, PILARES BIOÉTICA Y DILEMAS ÉTICOS",
+      "modalidad": "asincronica",
+      "orden": 82
+    },
+    {
+      "fecha": "2026-05-17",
+      "bloque": "7. Bioética",
+      "seccion": "BIOÉTICA MÉDICA",
+      "titulo": "SEXUALIDAD, TRASPLANTE DE ÓRGANOS, RELACIÓN MÉDICO - PACIENTE Y ÉTICA EN INVESTIGACIÓN",
+      "modalidad": "asincronica",
+      "orden": 83
+    },
+    {
+      "fecha": "2026-05-18",
+      "bloque": "7. Bioética",
+      "seccion": "BIOÉTICA MÉDICA",
+      "titulo": "MISCELÁNEA DE BIOÉTICA",
+      "modalidad": "asincronica",
+      "orden": 84
+    },
+    {
+      "fecha": "2026-05-18",
+      "bloque": "7. Bioética",
+      "seccion": "BIOÉTICA MÉDICA",
+      "titulo": "REFUERZO BIOÉTICA",
+      "modalidad": "en_vivo",
+      "orden": 85
+    },
+    {
+      "fecha": "2026-05-19",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO TIPS EHEP CACES",
+      "modalidad": "asincronica",
+      "orden": 86
+    },
+    {
+      "fecha": "2026-05-19",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO MISCELÁNEA",
+      "modalidad": "asincronica",
+      "orden": 87
+    },
+    {
+      "fecha": "2026-05-19",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO NEONATOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 88
+    },
+    {
+      "fecha": "2026-05-20",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO PEDIATRÍA",
+      "modalidad": "asincronica",
+      "orden": 89
+    },
+    {
+      "fecha": "2026-05-20",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO GINECOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 90
+    },
+    {
+      "fecha": "2026-05-21",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO OBSTETRICIA",
+      "modalidad": "asincronica",
+      "orden": 91
+    },
+    {
+      "fecha": "2026-05-21",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO CIRUGÍA GENERAL",
+      "modalidad": "asincronica",
+      "orden": 92
+    },
+    {
+      "fecha": "2026-05-22",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO CARDIOLOGÍA, GASTROENTEROLOGÍA & DERMATOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 93
+    },
+    {
+      "fecha": "2026-05-22",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO NEFROLOGÍA, UROLOGÍA, HEMATOLOGÍA, REUMATOLOGÍA Y ENDOCRINOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 94
+    },
+    {
+      "fecha": "2026-05-23",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO HEMATOLOGÍA - ONCOLOGÍA, NEUROLOGÍA, NEUMOLOGÍA E INFECTOLOGÍA",
+      "modalidad": "asincronica",
+      "orden": 95
+    },
+    {
+      "fecha": "2026-05-23",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO SALUD MENTAL Y BIOÉTICA",
+      "modalidad": "asincronica",
+      "orden": 96
+    },
+    {
+      "fecha": "2026-05-24",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO BIOÉTICA Y SALUD PÚBLICA",
+      "modalidad": "asincronica",
+      "orden": 97
+    },
+    {
+      "fecha": "2026-05-24",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "PREGUNTAS CAPCIOSAS Y TIPS",
+      "modalidad": "asincronica",
+      "orden": 98
+    },
+    {
+      "fecha": "2026-05-25",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO PREGUNTAS DE TODAS LAS MATERIAS",
+      "modalidad": "en_vivo",
+      "orden": 99
+    },
+    {
+      "fecha": "2026-05-26",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO MISCELÁNEA",
+      "modalidad": "en_vivo",
+      "orden": 100
+    },
+    {
+      "fecha": "2026-05-27",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO MISCELÁNEA",
+      "modalidad": "en_vivo",
+      "orden": 101
+    },
+    {
+      "fecha": "2026-05-28",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "REPASO MISCELÁNEA",
+      "modalidad": "en_vivo",
+      "orden": 102
+    },
+    {
+      "fecha": "2026-05-29",
+      "bloque": "8. Repaso",
+      "seccion": "REPASO FINAL",
+      "titulo": "TIPS ANTES DEL EXAMEN",
+      "modalidad": "en_vivo",
+      "orden": 103
+    }
+  ]
+}

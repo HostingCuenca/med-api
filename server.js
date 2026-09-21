@@ -5,6 +5,8 @@ const cors = require('cors')
 require('dotenv').config()
 
 const app = express()
+// Detrás de nginx/proxy: la IP real del alumno viene en X-Forwarded-For (TRUST_PROXY=0 para desactivar)
+app.set('trust proxy', process.env.TRUST_PROXY === undefined ? 1 : (isNaN(process.env.TRUST_PROXY) ? process.env.TRUST_PROXY : parseInt(process.env.TRUST_PROXY, 10)))
 const PORT = process.env.PORT || 5001
 
 // =====================================================
@@ -20,7 +22,9 @@ const corsOptions = {
         'Content-Type',
         'Accept',
         'Authorization',
-        'X-Access-Token'
+        'X-Access-Token',
+        'X-Device-Id',
+        'X-Device-Info'
     ],
     optionsSuccessStatus: 200
 }
@@ -43,7 +47,9 @@ const corsOptionsSecure = {
         'Content-Type',
         'Accept',
         'Authorization',
-        'X-Access-Token'
+        'X-Access-Token',
+        'X-Device-Id',
+        'X-Device-Info'
     ],
     optionsSuccessStatus: 200
 }
@@ -59,7 +65,7 @@ app.use((req, res, next) => {
 
     // Permitir TODOS los headers
     res.header('Access-Control-Allow-Headers',
-        'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Access-Token, Cache-Control'
+        'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Access-Token, Cache-Control, X-Device-Id, X-Device-Info'
     )
 
     // Permitir TODOS los métodos
@@ -76,7 +82,8 @@ app.use((req, res, next) => {
         return res.status(200).end()
     }
 
-    console.log(`${req.method} ${req.path} - Origin: ${req.get('origin')}`)
+    // Sin tokens de recuperación de contraseña en el log
+    console.log(`${req.method} ${req.path.replace(/(\/reset-password\/)[^/]+/, '$1***')} - Origin: ${req.get('origin')}`)
     next()
 })
 
@@ -124,6 +131,7 @@ app.get('/', (req, res) => {
             courseManagement: '/med-api/course-management',
             enrollments: '/med-api/enrollments',
             simulacros: '/med-api/simulacros',
+            simulador: '/med-api/simulador',
             progress: '/med-api/progress',
             dashboard: '/med-api/dashboard',
             userManagement: '/med-api/users',
@@ -135,13 +143,44 @@ app.get('/', (req, res) => {
     })
 })
 
+// =====================================================
+// DIAGNÓSTICO DE CORREO (se verifica SMTP al arrancar, sin exponer credenciales)
+// =====================================================
+const mailStatus = {
+    configured: !!(process.env.SMTP_USER && process.env.SMTP_PASS),
+    host: process.env.SMTP_HOST || null,
+    port: process.env.SMTP_PORT || null,
+    secure: process.env.SMTP_SECURE || null,
+    frontendUrl: process.env.FRONTEND_URL || null,
+    googleConfigured: !!process.env.GOOGLE_CLIENT_ID,
+    verified: null,
+    error: null,
+    checkedAt: null
+}
+
+const checkMailer = async () => {
+    mailStatus.checkedAt = new Date().toISOString()
+    try {
+        const { verifyMailer } = require('./config/mailer')
+        await verifyMailer()
+        mailStatus.verified = true
+        mailStatus.error = null
+        console.log(`📧 SMTP OK: ${mailStatus.host}:${mailStatus.port}`)
+    } catch (err) {
+        mailStatus.verified = false
+        mailStatus.error = `${err.code || 'ERROR'}: ${err.message}`
+        console.error('❌ SMTP NO DISPONIBLE:', mailStatus.error)
+    }
+}
+
 // Health check específico
 app.get('/health', (req, res) => {
     res.json({
         status: 'OK',
         timestamp: new Date().toISOString(),
         uptime: process.uptime(),
-        memory: process.memoryUsage()
+        memory: process.memoryUsage(),
+        mail: mailStatus
     })
 })
 
@@ -161,8 +200,11 @@ app.use('/med-api/course-management', require('./routes/courseManagement'))
 // Inscripciones
 app.use('/med-api/enrollments', require('./routes/enrollments'))
 
-// Simulacros y exámenes
+// Simulacros y exámenes (legacy)
 app.use('/med-api/simulacros', require('./routes/simulacros'))
+
+// Simulador Interactivo (banco de preguntas + sesiones + progreso)
+app.use('/med-api/simulador', require('./routes/simulador'))
 
 // Progreso de estudiantes
 app.use('/med-api/progress', require('./routes/progress'))
@@ -178,6 +220,21 @@ app.use('/med-api/reports', require('./routes/reports'))
 
 
 app.use('/med-api/materiales', require('./routes/materiales'))
+
+// Biblioteca (lectura de materiales dentro de la plataforma, archivo servido vía API)
+app.use('/med-api/biblioteca', require('./routes/biblioteca'))
+
+// Cronogramas de curso (guía día a día)
+app.use('/med-api/cronogramas', require('./routes/cronogramas'))
+
+// Seguridad de cuentas (sesiones, dispositivos, IP) — solo admin
+app.use('/med-api/seguridad', require('./routes/seguridad'))
+
+// Ficha del estudiante (admin): todo lo que hizo el alumno
+app.use('/med-api/ficha', require('./routes/ficha'))
+
+// Limpieza diaria de tablas que crecen sin límite (tokens, carrito, sesiones abandonadas)
+require('./config/mantenimiento').programar()
 
 // Clases virtuales
 app.use('/med-api/clases-virtuales', require('./routes/clasesVirtuales'))
@@ -258,7 +315,9 @@ app.use('*', (req, res) => {
 // =====================================================
 // INICIAR SERVIDOR
 // =====================================================
-const server = app.listen(PORT, '0.0.0.0', () => {
+// Sin host explícito Node escucha en dual-stack (IPv4 + IPv6): evita el retraso de
+// "localhost" → ::1 → fallback a 127.0.0.1 en navegadores y curl en Windows.
+const server = app.listen(PORT, () => {
     console.log('\n🚀 =====================================')
     console.log('🏥 SERVIDOR MEDICONSA ACADEMY INICIADO')
     console.log('=====================================')
@@ -278,26 +337,25 @@ const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`   📋 Reports: http://localhost:${PORT}/med-api/reports`)
     console.log('\n✅ SERVIDOR 100% OPERATIVO')
     console.log('=====================================\n')
+
+    // Verificar SMTP al arrancar (el resultado se expone en GET /health -> mail)
+    checkMailer()
 })
 
 // =====================================================
 // MANEJO GRACEFUL DE CIERRE
 // =====================================================
-process.on('SIGTERM', () => {
-    console.log('💤 Cerrando servidor gracefully...')
-    server.close(() => {
+const cerrar = (motivo) => {
+    console.log(`💤 ${motivo}: cerrando servidor...`)
+    server.close(async () => {
+        try { await require('./config/database').end() } catch (_) { /* noop */ }
         console.log('✅ Servidor cerrado correctamente')
         process.exit(0)
     })
-})
-
-process.on('SIGINT', () => {
-    console.log('\n💤 Ctrl+C presionado, cerrando servidor...')
-    server.close(() => {
-        console.log('✅ Servidor cerrado correctamente')
-        process.exit(0)
-    })
-})
+    setTimeout(() => process.exit(0), 8000).unref()   // no esperar indefinidamente a conexiones colgadas
+}
+process.on('SIGTERM', () => cerrar('SIGTERM'))
+process.on('SIGINT', () => cerrar('Ctrl+C'))
 
 // Manejo de errores no capturados
 process.on('uncaughtException', (err) => {
@@ -305,9 +363,9 @@ process.on('uncaughtException', (err) => {
     process.exit(1)
 })
 
-process.on('unhandledRejection', (reason, promise) => {
+process.on('unhandledRejection', (reason) => {
+    // Se registra pero no se tumba el proceso: una promesa suelta (p. ej. un UPDATE fire-and-forget) no debe cortar a todos los usuarios
     console.error('❌ Promise rechazada no manejada:', reason)
-    process.exit(1)
 })
 
 module.exports = app

@@ -1,5 +1,5 @@
-
 const pool = require('../config/database')
+const bancoSync = require('../config/bancoSync')
 // =============================================
 // CONFIGURACIÓN DE TIPOS DE PREGUNTA SOPORTADOS
 // =============================================
@@ -1004,69 +1004,6 @@ const reorderClasses = async (req, res) => {
 
 // ==================== GESTIÓN DE SIMULACROS ====================
 
-// const createSimulacro = async (req, res) => {
-//     try {
-//         const {
-//             cursoId, titulo, descripcion, modoEvaluacion,
-//             tiempoLimiteMinutos, tiempoPorPreguntaSegundos,
-//             numeroPreguntas, intentosPermitidos = -1,
-//             randomizarPreguntas = true, randomizarOpciones = true,
-//             mostrarRespuestasDespues = 1
-//         } = req.body
-//
-//         console.log('➕ Creando simulacro:', { cursoId, titulo, modoEvaluacion })
-//
-//         if (!cursoId || !titulo || !modoEvaluacion || !numeroPreguntas) {
-//             return res.status(400).json({
-//                 success: false,
-//                 message: 'Campos requeridos: cursoId, titulo, modoEvaluacion, numeroPreguntas'
-//             })
-//         }
-//
-//         if (!['practica', 'realista', 'examen'].includes(modoEvaluacion)) {
-//             return res.status(400).json({
-//                 success: false,
-//                 message: 'Modo de evaluación inválido. Opciones: practica, realista, examen'
-//             })
-//         }
-//
-//         // Verificar permisos
-//         const hasPermission = await checkCoursePermission(req.user.id, req.user.tipo_usuario, cursoId)
-//         if (!hasPermission) {
-//             return res.status(403).json({
-//                 success: false,
-//                 message: 'No tienes permisos para modificar este curso'
-//             })
-//         }
-//
-//         const result = await pool.query(
-//             `INSERT INTO simulacros
-//              (curso_id, titulo, descripcion, modo_evaluacion, tiempo_limite_minutos,
-//               tiempo_por_pregunta_segundos, numero_preguntas, intentos_permitidos,
-//               randomizar_preguntas, randomizar_opciones, mostrar_respuestas_despues)
-//              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
-//             [cursoId, titulo, descripcion, modoEvaluacion, tiempoLimiteMinutos,
-//                 tiempoPorPreguntaSegundos, numeroPreguntas, intentosPermitidos,
-//                 randomizarPreguntas, randomizarOpciones, mostrarRespuestasDespues]
-//         )
-//
-//         console.log('✅ Simulacro creado exitosamente:', result.rows[0].id)
-//
-//         res.status(201).json({
-//             success: true,
-//             message: 'Simulacro creado exitosamente',
-//             data: { simulacro: result.rows[0] }
-//         })
-//
-//     } catch (error) {
-//         console.error('❌ Error creando simulacro:', error)
-//         res.status(500).json({
-//             success: false,
-//             message: 'Error interno del servidor'
-//         })
-//     }
-// }
-
 const createSimulacro = async (req, res) => {
     try {
         const {
@@ -1193,159 +1130,6 @@ const createSimulacro = async (req, res) => {
     }
 }
 
-// const updateSimulacro = async (req, res) => {
-//     try {
-//         const { id } = req.params
-//         const {
-//             titulo, descripcion,
-//             modoEvaluacion,
-//             modoEstudio,           // NUEVO
-//             tipoTiempo,           // NUEVO
-//             tipoNavegacion,       // NUEVO
-//             tiempoLimiteMinutos,
-//             tiempoPorPreguntaSegundos,
-//             numeroPreguntas,
-//             intentosPermitidos,
-//             randomizarPreguntas,
-//             randomizarOpciones,
-//             mostrarRespuestasDespues,
-//             configuracionAvanzada  // NUEVO
-//         } = req.body
-//
-//         console.log('✏️ Actualizando simulacro:', id, { modoEstudio, tipoTiempo, tipoNavegacion })
-//
-//         // Verificar permisos
-//         const simulacroCheck = await pool.query(
-//             `SELECT curso_id, configuracion_avanzada FROM simulacros WHERE id = $1`,
-//             [id]
-//         )
-//
-//         if (simulacroCheck.rows.length === 0) {
-//             return res.status(404).json({
-//                 success: false,
-//                 message: 'Simulacro no encontrado'
-//             })
-//         }
-//
-//         const cursoId = simulacroCheck.rows[0].curso_id
-//         const configActual = simulacroCheck.rows[0].configuracion_avanzada || {}
-//
-//         const hasPermission = await checkCoursePermission(req.user.id, req.user.tipo_usuario, cursoId)
-//         if (!hasPermission) {
-//             return res.status(403).json({
-//                 success: false,
-//                 message: 'No tienes permisos para modificar este simulacro'
-//             })
-//         }
-//
-//         // Preparar datos para validación (solo campos que se van a actualizar)
-//         const updateData = {}
-//         if (modoEstudio !== undefined) updateData.modoEstudio = modoEstudio
-//         if (tipoTiempo !== undefined) updateData.tipoTiempo = tipoTiempo
-//         if (tipoNavegacion !== undefined) updateData.tipoNavegacion = tipoNavegacion
-//         if (tiempoLimiteMinutos !== undefined) updateData.tiempoLimiteMinutos = tiempoLimiteMinutos
-//         if (tiempoPorPreguntaSegundos !== undefined) updateData.tiempoPorPreguntaSegundos = tiempoPorPreguntaSegundos
-//         if (numeroPreguntas !== undefined) updateData.numeroPreguntas = numeroPreguntas
-//         if (intentosPermitidos !== undefined) updateData.intentosPermitidos = intentosPermitidos
-//
-//         // Validar si hay cambios de configuración críticos
-//         if (Object.keys(updateData).length > 0) {
-//             const validation = validateSimulacroConfig(updateData)
-//             if (!validation.isValid) {
-//                 return res.status(400).json({
-//                     success: false,
-//                     message: 'Configuración de simulacro inválida',
-//                     errors: validation.errors
-//                 })
-//             }
-//         }
-//
-//         // Calcular tiempos automáticamente si es necesario
-//         let tiempoLimiteFinal = tiempoLimiteMinutos
-//         let tiempoPorPreguntaFinal = tiempoPorPreguntaSegundos
-//
-//         if (tipoTiempo === 'por_pregunta' && tiempoPorPreguntaFinal && numeroPreguntas && !tiempoLimiteFinal) {
-//             tiempoLimiteFinal = Math.ceil((tiempoPorPreguntaFinal * numeroPreguntas) / 60)
-//         } else if (tipoTiempo === 'global' && tiempoLimiteFinal && numeroPreguntas && !tiempoPorPreguntaFinal) {
-//             tiempoPorPreguntaFinal = Math.floor((tiempoLimiteFinal * 60) / numeroPreguntas)
-//         }
-//
-//         // Actualizar configuración avanzada
-//         const configActualizada = {
-//             ...configActual,
-//             ...configuracionAvanzada,
-//             ultima_modificacion: new Date().toISOString(),
-//             modificado_por: req.user.id
-//         }
-//
-//         // Construir query de actualización dinámicamente
-//         const updateFields = []
-//         const updateValues = []
-//         let paramCount = 0
-//
-//         const addField = (field, value) => {
-//             if (value !== undefined) {
-//                 paramCount++
-//                 updateFields.push(`${field} = $${paramCount}`)
-//                 updateValues.push(value)
-//             }
-//         }
-//
-//         addField('titulo', titulo)
-//         addField('descripcion', descripcion)
-//         addField('modo_evaluacion', modoEvaluacion)
-//         addField('modo_estudio', modoEstudio)
-//         addField('tipo_tiempo', tipoTiempo)
-//         addField('tipo_navegacion', tipoNavegacion)
-//         addField('tiempo_limite_minutos', tiempoLimiteFinal)
-//         addField('tiempo_por_pregunta_segundos', tiempoPorPreguntaFinal)
-//         addField('numero_preguntas', numeroPreguntas)
-//         addField('intentos_permitidos', intentosPermitidos)
-//         addField('randomizar_preguntas', randomizarPreguntas)
-//         addField('randomizar_opciones', randomizarOpciones)
-//         addField('mostrar_respuestas_despues', mostrarRespuestasDespues)
-//         addField('configuracion_avanzada', JSON.stringify(configActualizada))
-//
-//         if (updateFields.length === 0) {
-//             return res.status(400).json({
-//                 success: false,
-//                 message: 'No hay campos para actualizar'
-//             })
-//         }
-//
-//         // Ejecutar actualización
-//         const result = await pool.query(
-//             `UPDATE simulacros SET ${updateFields.join(', ')} WHERE id = $${paramCount + 1} RETURNING *`,
-//             [...updateValues, id]
-//         )
-//
-//         const simulacroActualizado = result.rows[0]
-//
-//         console.log('✅ Simulacro actualizado exitosamente')
-//
-//         res.json({
-//             success: true,
-//             message: 'Simulacro actualizado exitosamente',
-//             data: {
-//                 simulacro: simulacroActualizado,
-//                 cambios_aplicados: updateFields.map(field => field.split(' = ')[0]),
-//                 configuracion: {
-//                     modo: modoEstudio ? SIMULACRO_MODES[modoEstudio] : undefined,
-//                     tiempo_tipo: tipoTiempo ? TIEMPO_TYPES[tipoTiempo] : undefined,
-//                     navegacion_tipo: tipoNavegacion ? NAVEGACION_TYPES[tipoNavegacion] : undefined
-//                 }
-//             }
-//         })
-//
-//     } catch (error) {
-//         console.error('❌ Error actualizando simulacro:', error)
-//         res.status(500).json({
-//             success: false,
-//             message: 'Error interno del servidor',
-//             debug: process.env.NODE_ENV === 'development' ? error.message : undefined
-//         })
-//     }
-// }
 const updateSimulacro = async (req, res) => {
     try {
         const { id } = req.params
@@ -1748,6 +1532,7 @@ const createQuestion = async (req, res) => {
         // Validar datos de la pregunta
         const validation = validateQuestionData({ enunciado, tipoPregunta, explicacion, imagenUrl, opciones })
         if (!validation.isValid) {
+            await client.query('ROLLBACK')
             return res.status(400).json({
                 success: false,
                 message: 'Datos de pregunta inválidos',
@@ -1764,6 +1549,7 @@ const createQuestion = async (req, res) => {
         )
 
         if (simulacroCheck.rows.length === 0) {
+            await client.query('ROLLBACK')
             return res.status(404).json({
                 success: false,
                 message: 'Simulacro no encontrado'
@@ -1774,6 +1560,7 @@ const createQuestion = async (req, res) => {
         const hasPermission = await checkCoursePermission(req.user.id, req.user.tipo_usuario, cursoId)
 
         if (!hasPermission) {
+            await client.query('ROLLBACK')
             return res.status(403).json({
                 success: false,
                 message: 'No tienes permisos para modificar este simulacro'
@@ -1795,6 +1582,7 @@ const createQuestion = async (req, res) => {
 
             if (!textoOpcion || textoOpcion.trim() === '') {
                 await client.query('ROLLBACK')
+                await client.query('ROLLBACK')
                 return res.status(400).json({
                     success: false,
                     message: `La opción ${i + 1} no puede estar vacía`
@@ -1811,6 +1599,8 @@ const createQuestion = async (req, res) => {
         await client.query('COMMIT')
 
         console.log('✅ Pregunta creada exitosamente:', preguntaId)
+        // Banco del simulador: la pregunta nueva entra de inmediato (área/etiquetas si el editor las mandó)
+        bancoSync.enSegundoPlano(() => bancoSync.sincronizarPregunta(preguntaId, { areaId: req.body.areaId || null, etiquetaIds: Array.isArray(req.body.etiquetaIds) ? req.body.etiquetaIds : null }), 'crear')
 
         res.status(201).json({
             success: true,
@@ -1859,6 +1649,7 @@ const updateQuestion = async (req, res) => {
         )
 
         if (questionCheck.rows.length === 0) {
+            await client.query('ROLLBACK')
             return res.status(404).json({
                 success: false,
                 message: 'Pregunta no encontrada'
@@ -1869,6 +1660,7 @@ const updateQuestion = async (req, res) => {
         const hasPermission = await checkCoursePermission(req.user.id, req.user.tipo_usuario, cursoId)
 
         if (!hasPermission) {
+            await client.query('ROLLBACK')
             return res.status(403).json({
                 success: false,
                 message: 'No tienes permisos para modificar esta pregunta'
@@ -1881,26 +1673,45 @@ const updateQuestion = async (req, res) => {
             [enunciado, tipoPregunta, explicacion, imagenUrl, id]
         )
 
-        // Si se proporcionaron opciones, actualizar
+        // Si se proporcionaron opciones, actualizar EN SU SITIO: antes se borraban y recreaban, y el CASCADE
+        // eliminaba las respuestas históricas de los alumnos. Ahora se emparejan por id (si el editor lo manda)
+        // o por posición; solo se borran las que sobran (y esas ya no arrastran respuestas: FK SET NULL).
         if (opciones && Array.isArray(opciones)) {
-            // Eliminar opciones existentes
-            await client.query('DELETE FROM opciones_respuesta WHERE pregunta_id = $1', [id])
-
-            // Crear nuevas opciones
+            const existentes = (await client.query('SELECT id FROM opciones_respuesta WHERE pregunta_id = $1 ORDER BY orden, id', [id])).rows
+            const usadas = new Set()
             const opcionesCreadas = []
             for (let i = 0; i < opciones.length; i++) {
                 const { textoOpcion, esCorrecta } = opciones[i]
-
-                const opcionResult = await client.query(
-                    'INSERT INTO opciones_respuesta (pregunta_id, texto_opcion, es_correcta, orden) VALUES ($1, $2, $3, $4) RETURNING *',
-                    [id, textoOpcion.trim(), esCorrecta === true, i + 1]
-                )
-                opcionesCreadas.push(opcionResult.rows[0])
+                const texto = String(textoOpcion ?? opciones[i].texto_opcion ?? '').trim()
+                if (!texto) {
+                    await client.query('ROLLBACK')
+                    return res.status(400).json({ success: false, message: `La opción ${i + 1} no puede estar vacía` })
+                }
+                const porId = opciones[i].id && existentes.find(e => e.id === opciones[i].id && !usadas.has(e.id))
+                const porPos = !porId && existentes[i] && !usadas.has(existentes[i].id) ? existentes[i] : null
+                const destino = porId || porPos
+                let r
+                if (destino) {
+                    usadas.add(destino.id)
+                    r = await client.query(
+                        'UPDATE opciones_respuesta SET texto_opcion = $2, es_correcta = $3, orden = $4 WHERE id = $1 RETURNING *',
+                        [destino.id, texto, esCorrecta === true || opciones[i].es_correcta === true, i + 1]
+                    )
+                } else {
+                    r = await client.query(
+                        'INSERT INTO opciones_respuesta (pregunta_id, texto_opcion, es_correcta, orden) VALUES ($1, $2, $3, $4) RETURNING *',
+                        [id, texto, esCorrecta === true || opciones[i].es_correcta === true, i + 1]
+                    )
+                }
+                opcionesCreadas.push(r.rows[0])
             }
+            const sobrantes = existentes.filter(e => !usadas.has(e.id)).map(e => e.id)
+            if (sobrantes.length) await client.query('DELETE FROM opciones_respuesta WHERE id = ANY($1::uuid[])', [sobrantes])
 
             await client.query('COMMIT')
 
             console.log('✅ Pregunta actualizada exitosamente')
+            bancoSync.enSegundoPlano(() => bancoSync.sincronizarPregunta(id, { areaId: req.body.areaId || null, etiquetaIds: Array.isArray(req.body.etiquetaIds) ? req.body.etiquetaIds : null }), 'editar')
 
             res.json({
                 success: true,
@@ -1914,6 +1725,7 @@ const updateQuestion = async (req, res) => {
             await client.query('COMMIT')
 
             console.log('✅ Pregunta actualizada exitosamente')
+            bancoSync.enSegundoPlano(() => bancoSync.sincronizarPregunta(id, { areaId: req.body.areaId || null, etiquetaIds: Array.isArray(req.body.etiquetaIds) ? req.body.etiquetaIds : null }), 'editar')
 
             res.json({
                 success: true,
@@ -1973,6 +1785,7 @@ const deleteQuestion = async (req, res) => {
         await pool.query('DELETE FROM preguntas WHERE id = $1', [id])
 
         console.log('✅ Pregunta eliminada exitosamente')
+        bancoSync.enSegundoPlano(() => bancoSync.quitarOrigen(id), 'borrar')
 
         res.json({
             success: true,
@@ -2002,6 +1815,7 @@ const createMultipleQuestions = async (req, res) => {
         console.log('📚 Creando múltiples preguntas:', { simulacroId, count: questions?.length })
 
         if (!simulacroId || !Array.isArray(questions) || questions.length === 0) {
+            await client.query('ROLLBACK')
             return res.status(400).json({
                 success: false,
                 message: 'simulacroId y questions son requeridos'
@@ -2017,6 +1831,7 @@ const createMultipleQuestions = async (req, res) => {
         )
 
         if (simulacroCheck.rows.length === 0) {
+            await client.query('ROLLBACK')
             return res.status(404).json({
                 success: false,
                 message: 'Simulacro no encontrado'
@@ -2027,6 +1842,7 @@ const createMultipleQuestions = async (req, res) => {
         const hasPermission = await checkCoursePermission(req.user.id, req.user.tipo_usuario, cursoId)
 
         if (!hasPermission) {
+            await client.query('ROLLBACK')
             return res.status(403).json({
                 success: false,
                 message: 'No tienes permisos para modificar este simulacro'
@@ -2047,6 +1863,9 @@ const createMultipleQuestions = async (req, res) => {
                     errores.push(`Pregunta ${i + 1}: ${validation.errors.join(', ')}`)
                     continue
                 }
+
+                // Cada pregunta en su propio SAVEPOINT: si falla una, las demás se conservan
+                await client.query('SAVEPOINT pregunta_i')
 
                 // Crear pregunta
                 const preguntaResult = await client.query(
@@ -2072,8 +1891,10 @@ const createMultipleQuestions = async (req, res) => {
                     pregunta: preguntaResult.rows[0],
                     opciones: opcionesCreadas
                 })
+                await client.query('RELEASE SAVEPOINT pregunta_i')
 
             } catch (error) {
+                try { await client.query('ROLLBACK TO SAVEPOINT pregunta_i') } catch { /* la transacción sigue viva */ }
                 errores.push(`Pregunta ${i + 1}: ${error.message}`)
             }
         }
@@ -2090,6 +1911,7 @@ const createMultipleQuestions = async (req, res) => {
         await client.query('COMMIT')
 
         console.log('✅ Preguntas múltiples creadas:', preguntasCreadas.length)
+        bancoSync.enSegundoPlano(async () => ({ accion: JSON.stringify(await bancoSync.sincronizarSimulacro(simulacroId)) }), 'importar')
 
         res.status(201).json({
             success: true,
@@ -2228,6 +2050,7 @@ const duplicateCourse = async (req, res) => {
         console.log('📋 Duplicando curso:', { cursoId, titulo })
 
         if (!titulo) {
+            await client.query('ROLLBACK')
             return res.status(400).json({
                 success: false,
                 message: 'Título es requerido'
@@ -2237,6 +2060,7 @@ const duplicateCourse = async (req, res) => {
         // Verificar permisos del curso original
         const hasPermission = await checkCoursePermission(req.user.id, req.user.tipo_usuario, cursoId)
         if (!hasPermission) {
+            await client.query('ROLLBACK')
             return res.status(403).json({
                 success: false,
                 message: 'No tienes permisos para duplicar este curso'
@@ -2250,6 +2074,7 @@ const duplicateCourse = async (req, res) => {
         )
 
         if (cursoOriginal.rows.length === 0) {
+            await client.query('ROLLBACK')
             return res.status(404).json({
                 success: false,
                 message: 'Curso no encontrado'
@@ -2307,7 +2132,7 @@ const duplicateCourse = async (req, res) => {
 
         // Duplicar simulacros
         const simulacros = await client.query(
-            'SELECT * FROM simulacros WHERE curso_id = $1',
+            "SELECT * FROM simulacros WHERE curso_id = $1 AND COALESCE(configuracion_modo->>'sistema','') = ''",
             [cursoId]
         )
 
@@ -2357,6 +2182,7 @@ const duplicateCourse = async (req, res) => {
         await client.query('COMMIT')
 
         console.log('✅ Curso duplicado exitosamente:', nuevoCursoId)
+        bancoSync.enSegundoPlano(async () => ({ accion: JSON.stringify(await bancoSync.sincronizarPendientes()) }), 'duplicar curso')
 
         res.status(201).json({
             success: true,
@@ -2388,6 +2214,7 @@ const getCourseStats = async (req, res) => {
         // Verificar permisos
         const hasPermission = await checkCoursePermission(req.user.id, req.user.tipo_usuario, cursoId)
         if (!hasPermission) {
+            await client.query('ROLLBACK')
             return res.status(403).json({
                 success: false,
                 message: 'No tienes permisos para ver estadísticas de este curso'
@@ -2413,6 +2240,7 @@ const getCourseStats = async (req, res) => {
         )
 
         if (statsResult.rows.length === 0) {
+            await client.query('ROLLBACK')
             return res.status(404).json({
                 success: false,
                 message: 'Curso no encontrado'

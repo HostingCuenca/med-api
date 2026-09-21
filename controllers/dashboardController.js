@@ -9,19 +9,17 @@ const getStudentDashboard = async (req, res) => {
         const userId = req.user.id
 
         // Obtener estadísticas generales
+        // Agregados independientes: el JOIN anterior a intentos_simulacro no estaba correlacionado y multiplicaba
+        // filas (clases × intentos), con un AVG ponderado por número de clases (valor erróneo) y mucho más trabajo.
         const statsQuery = `
             SELECT
-                COUNT(DISTINCT i.curso_id) as cursos_inscritos,
-                COUNT(DISTINCT CASE WHEN pc.completada = true THEN pc.clase_id END) as clases_completadas,
-                COUNT(DISTINCT isa.id) as simulacros_realizados,
-                COALESCE(AVG(isa.puntaje), 0) as promedio_simulacros
-            FROM inscripciones i
-                     LEFT JOIN cursos c ON i.curso_id = c.id
-                     LEFT JOIN modulos m ON c.id = m.curso_id
-                     LEFT JOIN clases cl ON m.id = cl.modulo_id
-                     LEFT JOIN progreso_clases pc ON cl.id = pc.clase_id AND pc.usuario_id = $1
-                     LEFT JOIN intentos_simulacro isa ON isa.usuario_id = $1
-            WHERE i.usuario_id = $1 AND i.estado_pago = 'habilitado'
+                (SELECT COUNT(*) FROM inscripciones i WHERE i.usuario_id = $1 AND i.estado_pago = 'habilitado') AS cursos_inscritos,
+                (SELECT COUNT(*) FROM progreso_clases pc
+                   JOIN clases cl ON cl.id = pc.clase_id JOIN modulos m ON m.id = cl.modulo_id
+                   JOIN inscripciones i ON i.curso_id = m.curso_id AND i.usuario_id = $1 AND i.estado_pago = 'habilitado'
+                 WHERE pc.usuario_id = $1 AND pc.completada = true) AS clases_completadas,
+                (SELECT COUNT(*) FROM intentos_simulacro isa WHERE isa.usuario_id = $1) AS simulacros_realizados,
+                (SELECT COALESCE(AVG(isa.puntaje), 0) FROM intentos_simulacro isa WHERE isa.usuario_id = $1 AND isa.puntaje IS NOT NULL) AS promedio_simulacros
         `
 
         const statsResult = await pool.query(statsQuery, [userId])

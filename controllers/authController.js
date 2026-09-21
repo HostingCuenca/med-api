@@ -4,12 +4,46 @@ const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const crypto = require('crypto')
 const { OAuth2Client } = require('google-auth-library')
-const { sendPasswordResetEmail, sendVerificationEmail } = require('../config/mailer')
+const { sendPasswordResetEmail, sendVerificationEmail, sendWelcomeEmail } = require('../config/mailer')
+const sesiones = require('../config/sesiones')
 
-// Generar JWT token
-const generateToken = (userId) => {
-    return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '7d' })
+// Generar JWT token. Lleva el id de la sesión (sid): si la sesión se revoca, el token deja de valer.
+const generateToken = (userId, sid) => {
+    return jwt.sign({ userId, sid }, process.env.JWT_SECRET, { expiresIn: `${sesiones.LIMITES.duracionDias}d` })
 }
+
+// Abre la sesión (dispositivo + límites) y arma la respuesta de login. Lanza {status, code, message} si se rechaza.
+const abrirSesion = async (user, req, proveedor) => {
+    const ses = await sesiones.iniciarSesion(user.id, req, proveedor)
+    const token = generateToken(user.id, ses.sid)
+    pool.query('UPDATE perfiles_usuario SET ultima_conexion = NOW() WHERE id = $1', [user.id])
+        .catch(err => console.error('Error actualizando ultima_conexion:', err.message))
+    return { token, sesion: { id: ses.sid, expiraEn: ses.expiraEn, dispositivo: ses.dispositivo, expulsadas: ses.expulsadas, dispositivoReemplazado: ses.dispositivoReemplazado, aviso: ses.aviso, limites: ses.limites } }
+}
+const responderRechazoSesion = (res, e) => {
+    if (e && e.code && e.status) return res.status(e.status).json({ success: false, code: e.code, message: e.message })
+    throw e
+}
+
+// Límite de intentos de login: 10 fallos por correo+IP en 15 min (en memoria; suficiente con una instancia)
+const LOGIN_MAX_FALLOS = 10
+const LOGIN_VENTANA_MS = 15 * 60 * 1000
+const fallosLogin = new Map()
+const claveFallo = (email, req) => `${email}|${sesiones.ipDe(req)}`
+const loginBloqueado = (email, req) => {
+    const f = fallosLogin.get(claveFallo(email, req))
+    if (!f) return false
+    if (f.hasta < Date.now()) { fallosLogin.delete(claveFallo(email, req)); return false }
+    return f.n >= LOGIN_MAX_FALLOS
+}
+const registrarFallo = (email, req) => {
+    const k = claveFallo(email, req)
+    const f = fallosLogin.get(k)
+    if (!f || f.hasta < Date.now()) fallosLogin.set(k, { n: 1, hasta: Date.now() + LOGIN_VENTANA_MS })
+    else f.n++
+    if (fallosLogin.size > 20000) fallosLogin.clear()
+}
+const limpiarFallos = (email, req) => fallosLogin.delete(claveFallo(email, req))
 
 // Hash SHA-256 de tokens de un solo uso (solo se guarda el hash en la BD)
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex')
@@ -46,7 +80,8 @@ const toPublicUser = (user) => ({
 // =============================================
 // HELPER: CREAR Y ENVIAR TOKEN DE VERIFICACIÓN
 // =============================================
-const issueVerificationEmail = async (user) => {
+// bienvenida=true: en vez del correo de verificación a secas, manda la bienvenida con el botón de confirmar dentro
+const issueVerificationEmail = async (user, { bienvenida = false } = {}) => {
     // Invalidar tokens anteriores no usados
     await pool.query(
         'UPDATE email_verification_tokens SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL',
@@ -65,12 +100,16 @@ const issueVerificationEmail = async (user) => {
     const verifyUrl = `${getFrontendUrl()}/verificar-correo?token=${rawToken}`
 
     try {
-        await sendVerificationEmail({
-            to: user.email,
-            nombre: user.nombre_completo,
-            verifyUrl,
-            expiresHours: VERIFY_EXPIRES_HOURS
-        })
+        if (bienvenida) {
+            await sendWelcomeEmail({ to: user.email, nombre: user.nombre_completo, loginUrl: `${getFrontendUrl()}/login`, verifyUrl, expiresHours: VERIFY_EXPIRES_HOURS })
+        } else {
+            await sendVerificationEmail({
+                to: user.email,
+                nombre: user.nombre_completo,
+                verifyUrl,
+                expiresHours: VERIFY_EXPIRES_HOURS
+            })
+        }
         return true
     } catch (mailError) {
         console.error('❌ Error enviando correo de verificación:', mailError)
@@ -131,8 +170,8 @@ const register = async (req, res) => {
 
         const user = result.rows[0]
 
-        // Enviar correo de verificación (no bloquea el registro si el correo falla)
-        const verificationSent = await issueVerificationEmail(user)
+        // Correo de bienvenida con el enlace de verificación dentro (no bloquea el registro si el correo falla)
+        const verificationSent = await issueVerificationEmail(user, { bienvenida: true })
 
         // Si la verificación es obligatoria, no se entrega token de sesión
         if (REQUIRE_EMAIL_VERIFICATION) {
@@ -149,7 +188,8 @@ const register = async (req, res) => {
             })
         }
 
-        const token = generateToken(user.id)
+        let apertura
+        try { apertura = await abrirSesion(user, req, 'password') } catch (e) { return responderRechazoSesion(res, e) }
 
         res.status(201).json({
             success: true,
@@ -158,7 +198,8 @@ const register = async (req, res) => {
                 : 'Usuario creado exitosamente',
             data: {
                 user: toPublicUser(user),
-                token,
+                token: apertura.token,
+                sesion: apertura.sesion,
                 requiresEmailVerification: false,
                 verificationSent
             }
@@ -188,6 +229,10 @@ const login = async (req, res) => {
             })
         }
 
+        if (loginBloqueado(email, req)) {
+            return res.status(429).json({ success: false, code: 'DEMASIADOS_INTENTOS', message: 'Demasiados intentos fallidos. Espera 15 minutos o recupera tu contraseña.' })
+        }
+
         // Buscar usuario
         const result = await pool.query(
             'SELECT * FROM perfiles_usuario WHERE LOWER(email) = $1',
@@ -195,6 +240,7 @@ const login = async (req, res) => {
         )
 
         if (result.rows.length === 0) {
+            registrarFallo(email, req)
             return res.status(401).json({
                 success: false,
                 message: 'Credenciales inválidas'
@@ -206,11 +252,13 @@ const login = async (req, res) => {
         // Verificar contraseña
         const isValidPassword = await bcrypt.compare(password, user.password_hash)
         if (!isValidPassword) {
+            registrarFallo(email, req)
             return res.status(401).json({
                 success: false,
                 message: 'Credenciales inválidas'
             })
         }
+        limpiarFallos(email, req)
 
         if (!user.activo) {
             return res.status(401).json({
@@ -227,17 +275,16 @@ const login = async (req, res) => {
             })
         }
 
-        const token = generateToken(user.id)
-
-        pool.query('UPDATE perfiles_usuario SET ultima_conexion = NOW() WHERE id = $1', [user.id])
-            .catch(err => console.error('Error actualizando ultima_conexion:', err.message))
+        let apertura
+        try { apertura = await abrirSesion(user, req, 'password') } catch (e) { return responderRechazoSesion(res, e) }
 
         res.json({
             success: true,
             message: 'Login exitoso',
             data: {
                 user: toPublicUser(user),
-                token
+                token: apertura.token,
+                sesion: apertura.sesion
             }
         })
 
@@ -367,16 +414,21 @@ const googleLogin = async (req, res) => {
             user = inserted.rows[0]
             isNewUser = true
             console.log(`🆕 Usuario creado con Google: ${email}`)
+            // Bienvenida (Google ya verificó el correo). En segundo plano: no retrasa el login.
+            sendWelcomeEmail({ to: user.email, nombre: user.nombre_completo, loginUrl: `${getFrontendUrl()}/login` })
+                .catch(err => console.error('❌ Error enviando bienvenida (Google):', err.message))
         }
 
-        const token = generateToken(user.id)
+        let apertura
+        try { apertura = await abrirSesion(user, req, 'google') } catch (e) { return responderRechazoSesion(res, e) }
 
         res.status(isNewUser ? 201 : 200).json({
             success: true,
             message: isNewUser ? 'Cuenta creada con Google exitosamente' : 'Login con Google exitoso',
             data: {
                 user: toPublicUser(user),
-                token,
+                token: apertura.token,
+                sesion: apertura.sesion,
                 isNewUser
             }
         })
@@ -771,10 +823,12 @@ const changePassword = async (req, res) => {
             'UPDATE perfiles_usuario SET password_hash = $1 WHERE id = $2',
             [hashedNewPassword, userId]
         )
+        // Cierra todas las demás sesiones (quien tenga la clave vieja en otro dispositivo queda fuera)
+        await sesiones.revocarSesionesDeUsuario(userId, 'password', userId, req.sid || null)
 
         res.json({
             success: true,
-            message: 'Contraseña cambiada exitosamente'
+            message: 'Contraseña cambiada exitosamente. Se cerraron tus otras sesiones.'
         })
 
     } catch (error) {
@@ -1022,6 +1076,7 @@ const resetPassword = async (req, res) => {
         )
 
         await client.query('COMMIT')
+        await sesiones.revocarSesionesDeUsuario(tokenRow.user_id, 'password')
 
         console.log(`🔐 Contraseña restablecida para ${tokenRow.email}`)
 
@@ -1042,7 +1097,93 @@ const resetPassword = async (req, res) => {
     }
 }
 
+// =============================================
+// SESIONES Y DISPOSITIVOS DEL USUARIO
+// =============================================
+// POST /auth/logout — revoca la sesión actual
+const logout = async (req, res) => {
+    try {
+        if (req.sid) await sesiones.revocarSesion(req.sid, 'logout', req.user.id)
+        res.json({ success: true, message: 'Sesión cerrada' })
+    } catch (error) {
+        console.error('Error logout:', error)
+        res.status(500).json({ success: false, message: 'Error interno del servidor' })
+    }
+}
+
+const formatSesion = (s, sidActual) => ({
+    id: s.id, actual: s.id === sidActual, proveedor: s.proveedor,
+    dispositivo: s.dispositivo_id ? { id: s.dispositivo_id, nombre: s.dispositivo_nombre, tipo: s.dispositivo_tipo } : null,
+    ip: s.ip, ciudad: s.ciudad, pais: s.pais,
+    creadaEn: s.creada_en, ultimaActividad: s.ultima_actividad, expiraEn: s.expira_en,
+    enLinea: !s.revocada_en && (Date.now() - new Date(s.ultima_actividad).getTime()) < sesiones.ONLINE_MIN * 60 * 1000,
+    revocadaEn: s.revocada_en, motivo: s.motivo
+})
+const formatDispositivo = (d) => ({
+    id: d.id, nombre: d.nombre, navegador: d.navegador, sistema: d.sistema, tipo: d.tipo, huella: d.huella,
+    primeraVez: d.primera_vez, ultimaVez: d.ultima_vez, ip: d.ultima_ip, ciudad: d.ultima_ciudad, pais: d.ultimo_pais,
+    revocadoEn: d.revocado_en, motivoRevocado: d.motivo_revocado, sesionesActivas: parseInt(d.sesiones_activas || 0)
+})
+
+// GET /auth/sesiones — sesiones activas y dispositivos del usuario autenticado
+const misSesiones = async (req, res) => {
+    try {
+        const userId = req.user.id
+        const [ses, disp, lim] = await Promise.all([
+            pool.query(
+                `SELECT s.*, host(s.ip) AS ip, d.nombre AS dispositivo_nombre, d.tipo AS dispositivo_tipo
+                 FROM sesiones_usuario s LEFT JOIN dispositivos_usuario d ON d.id = s.dispositivo_id
+                 WHERE s.usuario_id = $1 AND s.revocada_en IS NULL AND s.expira_en > now()
+                 ORDER BY s.ultima_actividad DESC`, [userId]),
+            pool.query(
+                `SELECT d.*, host(d.ultima_ip) AS ultima_ip,
+                        (SELECT COUNT(*) FROM sesiones_usuario s WHERE s.dispositivo_id = d.id AND s.revocada_en IS NULL AND s.expira_en > now()) AS sesiones_activas
+                 FROM dispositivos_usuario d WHERE d.usuario_id = $1 AND d.revocado_en IS NULL ORDER BY d.ultima_vez DESC`, [userId]),
+            sesiones.limitesDe(userId)
+        ])
+        res.json({ success: true, data: {
+            sesiones: ses.rows.map(s => formatSesion(s, req.sid)),
+            dispositivos: disp.rows.map(formatDispositivo),
+            limites: { maxDispositivos: lim.maxDispositivos, maxSesiones: lim.maxSesiones, aplicar: lim.aplicar, desde: sesiones.LIMITES.desde }
+        } })
+    } catch (error) {
+        console.error('Error misSesiones:', error)
+        res.status(500).json({ success: false, message: 'Error interno del servidor' })
+    }
+}
+
+// DELETE /auth/sesiones/:id — cerrar una sesión propia (otro dispositivo)
+const cerrarSesion = async (req, res) => {
+    try {
+        const r = await pool.query('SELECT id FROM sesiones_usuario WHERE id = $1 AND usuario_id = $2', [req.params.id, req.user.id])
+        if (!r.rows[0]) return res.status(404).json({ success: false, message: 'Sesión no encontrada' })
+        await sesiones.revocarSesion(req.params.id, req.params.id === req.sid ? 'logout' : 'usuario', req.user.id)
+        res.json({ success: true, message: 'Sesión cerrada' })
+    } catch (error) {
+        console.error('Error cerrarSesion:', error)
+        res.status(500).json({ success: false, message: 'Error interno del servidor' })
+    }
+}
+
+// DELETE /auth/dispositivos/:id — quitar un dispositivo propio (cierra sus sesiones)
+const quitarDispositivo = async (req, res) => {
+    try {
+        const ok = await sesiones.revocarDispositivo(req.params.id, req.user.id, req.user.id, 'usuario')
+        if (!ok) return res.status(404).json({ success: false, message: 'Dispositivo no encontrado' })
+        res.json({ success: true, message: 'Dispositivo eliminado de tu cuenta' })
+    } catch (error) {
+        console.error('Error quitarDispositivo:', error)
+        res.status(500).json({ success: false, message: 'Error interno del servidor' })
+    }
+}
+
 module.exports = {
+    logout,
+    misSesiones,
+    cerrarSesion,
+    quitarDispositivo,
+    formatSesion,
+    formatDispositivo,
     register,
     login,
     googleLogin,

@@ -798,48 +798,6 @@ const getEnrollmentStats = async (req, res) => {
 // =============================================
 // VERIFICAR ACCESO A CURSO
 // =============================================
-// const checkCourseAccess = async (req, res) => {
-//     try {
-//         const { cursoId } = req.params
-//         const userId = req.user.id
-//
-//         const result = await pool.query(
-//             `SELECT c.es_gratuito, i.estado_pago, i.fecha_habilitacion
-//              FROM cursos c
-//                       LEFT JOIN inscripciones i ON c.id = i.curso_id AND i.usuario_id = $1
-//              WHERE c.id = $2 AND c.activo = true`,
-//             [userId, cursoId]
-//         )
-//
-//         if (result.rows.length === 0) {
-//             return res.status(404).json({
-//                 success: false,
-//                 message: 'Curso no encontrado'
-//             })
-//         }
-//
-//         const curso = result.rows[0]
-//         const tieneAcceso = curso.es_gratuito || curso.estado_pago === 'habilitado'
-//
-//         res.json({
-//             success: true,
-//             data: {
-//                 tieneAcceso,
-//                 esGratuito: curso.es_gratuito,
-//                 estadoPago: curso.estado_pago || 'no_inscrito',
-//                 fechaHabilitacion: curso.fecha_habilitacion
-//             }
-//         })
-//
-//     } catch (error) {
-//         console.error('Error verificando acceso:', error)
-//         res.status(500).json({
-//             success: false,
-//             message: 'Error interno del servidor'
-//         })
-//     }
-// }
-
 // =============================================
 // VERIFICAR ACCESO A CURSO - CORREGIDO
 // =============================================

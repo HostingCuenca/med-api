@@ -227,10 +227,64 @@ const sendVerificationEmail = async ({ to, nombre, verifyUrl, expiresHours }) =>
     return sendMail({ to, subject, html, text })
 }
 
+// =============================================
+// CORREO: BIENVENIDA (al crear la cuenta, con correo/clave o con Google)
+// Si viene verifyUrl, incluye el botón de confirmar correo para no mandar dos correos seguidos.
+// =============================================
+const sendWelcomeEmail = async ({ to, nombre, loginUrl, verifyUrl = null, expiresHours = 24 }) => {
+    const primerNombre = String(nombre || '').trim().split(/\s+/)[0] || ''
+    const nombreSeguro = escapeHtml(primerNombre)
+    const subject = '¡Te damos la bienvenida a Mediconsa!'
+
+    const text = [
+        `¡Hola ${primerNombre}!`,
+        '',
+        'Qué gusto tenerte en Mediconsa. Tu cuenta ya está lista.',
+        'Desde tu panel podrás seguir tus clases, practicar con simulacros, leer tus manuales y ver tu avance día a día.',
+        '',
+        `Entra a tu cuenta: ${loginUrl}`,
+        ...(verifyUrl ? ['', `Un último paso: confirma que este correo es tuyo (el enlace vence en ${expiresHours} horas):`, verifyUrl] : []),
+        '',
+        'Recuerda que tu cuenta es personal: úsala solo tú y desde tus propios dispositivos.',
+        'Si tienes dudas, responde a este correo y te ayudamos.',
+        '',
+        'El equipo de Mediconsa',
+        ...textFooter
+    ].join('\n')
+
+    const bodyHtml = `
+            <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">¡Hola ${nombreSeguro}!</p>
+            <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">
+              Qué gusto tenerte en <strong>Mediconsa</strong>. Tu cuenta ya está lista: desde tu panel podrás seguir tus clases,
+              practicar con simulacros, leer tus manuales y ver tu avance día a día.
+            </p>
+            ${renderButton(loginUrl, 'Entrar a mi cuenta')}
+            ${verifyUrl ? `
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px;">
+              <tr><td style="background:#eff6ff;border-radius:12px;padding:16px 20px;">
+                <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#1e3a8a;"><strong>Un último paso:</strong> confirma que este correo es tuyo.</p>
+                <p style="margin:0;"><a href="${verifyUrl}" style="display:inline-block;background:#ffffff;color:#1d4ed8;border:1px solid #bfdbfe;text-decoration:none;font-weight:bold;font-size:14px;padding:10px 18px;border-radius:8px;">Confirmar mi correo</a></p>
+                <p style="margin:10px 0 0;font-size:12px;color:#6b7280;">El enlace vence en ${expiresHours} horas.</p>
+              </td></tr>
+            </table>` : ''}
+            <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#6b7280;">
+              Recuerda que tu cuenta es personal: úsala solo tú y desde tus propios dispositivos.
+            </p>
+            <p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#6b7280;">
+              ¿Dudas? Responde a este correo y te ayudamos.
+            </p>
+            <p style="margin:0;font-size:15px;line-height:1.6;">Nos vemos adentro,<br><strong>El equipo de Mediconsa</strong></p>
+            ${verifyUrl ? renderFallbackLink(verifyUrl) : ''}`
+
+    const html = renderLayout({ title: `Te damos la bienvenida a Mediconsa${nombreSeguro ? ', ' + nombreSeguro : ''}`, bodyHtml })
+    return sendMail({ to, subject, html, text, important: false })
+}
+
 module.exports = {
     getTransporter,
     verifyMailer,
     sendMail,
     sendPasswordResetEmail,
-    sendVerificationEmail
+    sendVerificationEmail,
+    sendWelcomeEmail
 }

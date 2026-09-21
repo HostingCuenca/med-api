@@ -17,54 +17,45 @@ const updateClassProgress = async (req, res) => {
             })
         }
 
-        // Verificar que la clase existe y el usuario tiene acceso
-        const claseCheck = await pool.query(
-            `SELECT cl.id, c.es_gratuito, i.estado_pago, i.acceso_activo, c.titulo as curso_titulo
-             FROM clases cl
-                      JOIN modulos m ON cl.modulo_id = m.id
-                      JOIN cursos c ON m.curso_id = c.id
-                      LEFT JOIN inscripciones i ON c.id = i.curso_id AND i.usuario_id = $1
-             WHERE cl.id = $2`,
-            [userId, claseId]
-        )
-
-        if (claseCheck.rows.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: 'Clase no encontrada'
-            })
-        }
-
-        const clase = claseCheck.rows[0]
-
-        // Verificar acceso (ahora valida acceso_activo)
-        if (!clase.es_gratuito && (clase.estado_pago !== 'habilitado' || clase.acceso_activo !== true)) {
-            return res.status(403).json({
-                success: false,
-                message: 'No tienes acceso a esta clase'
-            })
-        }
-
         // Auto-completar si el porcentaje es 95% o más
         const esCompletada = completada || porcentajeVisto >= 95
 
-        // CORREGIDO: Usar "porcentajeVisto" (con comillas) como en el esquema
+        // Un solo viaje: verifica acceso (clase existe + curso gratuito o inscripción habilitada) y hace el upsert.
+        // Si el alumno ya tenía un avance mayor y el estado no cambia, no se escribe nada (evita filas muertas por el throttle del reproductor).
         const result = await pool.query(
-            `INSERT INTO progreso_clases (usuario_id, clase_id, "porcentajeVisto", completada)
-             VALUES ($1, $2, $3, $4)
-                 ON CONFLICT (usuario_id, clase_id)
-             DO UPDATE SET
-                "porcentajeVisto" = GREATEST(progreso_clases."porcentajeVisto", $3),
-                                     completada = CASE WHEN $4 = true THEN true ELSE progreso_clases.completada END,
-               fecha_ultima_vista = NOW()
-             RETURNING *`,
+            `WITH acc AS (
+                SELECT cl.id AS clase_id, c.es_gratuito, i.estado_pago, i.acceso_activo
+                FROM clases cl
+                JOIN modulos m ON cl.modulo_id = m.id
+                JOIN cursos c ON m.curso_id = c.id
+                LEFT JOIN inscripciones i ON c.id = i.curso_id AND i.usuario_id = $1
+                WHERE cl.id = $2
+             ), ins AS (
+                INSERT INTO progreso_clases (usuario_id, clase_id, "porcentajeVisto", completada)
+                SELECT $1, acc.clase_id, $3::int, $4::boolean FROM acc
+                WHERE acc.es_gratuito = true OR (acc.estado_pago = 'habilitado' AND acc.acceso_activo = true)
+                ON CONFLICT (usuario_id, clase_id) DO UPDATE SET
+                    "porcentajeVisto" = GREATEST(progreso_clases."porcentajeVisto", EXCLUDED."porcentajeVisto"),
+                    completada = progreso_clases.completada OR EXCLUDED.completada,
+                    fecha_ultima_vista = NOW()
+                WHERE progreso_clases."porcentajeVisto" < EXCLUDED."porcentajeVisto" OR (EXCLUDED.completada AND NOT progreso_clases.completada)
+                RETURNING *
+             )
+             SELECT (SELECT COUNT(*) FROM acc) AS existe,
+                    (SELECT COUNT(*) FROM acc WHERE acc.es_gratuito = true OR (acc.estado_pago = 'habilitado' AND acc.acceso_activo = true)) AS acceso,
+                    (SELECT row_to_json(ins) FROM ins LIMIT 1) AS progreso`,
             [userId, claseId, porcentajeVisto, esCompletada]
         )
+        const fila = result.rows[0]
+        if (parseInt(fila.existe) === 0) return res.status(404).json({ success: false, message: 'Clase no encontrada' })
+        if (parseInt(fila.acceso) === 0) return res.status(403).json({ success: false, message: 'No tienes acceso a esta clase' })
+        // Sin cambios (avance igual o menor al guardado): respuesta igual de válida, sin escritura
+        const progreso = fila.progreso || (await pool.query('SELECT * FROM progreso_clases WHERE usuario_id = $1 AND clase_id = $2', [userId, claseId])).rows[0] || null
 
         res.json({
             success: true,
             message: esCompletada ? 'Clase completada' : 'Progreso actualizado',
-            data: { progreso: result.rows[0] }
+            data: { progreso }
         })
 
     } catch (error) {
@@ -216,17 +207,13 @@ const getMyOverallProgress = async (req, res) => {
         // Estadísticas generales
         const statsResult = await pool.query(
             `SELECT
-                 COUNT(DISTINCT i.curso_id) as cursos_inscritos,
-                 COUNT(DISTINCT CASE WHEN pc.completada = true THEN pc.clase_id END) as total_clases_completadas,
-                 COUNT(DISTINCT isa.id) as simulacros_realizados,
-                 COALESCE(AVG(isa.puntaje), 0) as promedio_simulacros
-             FROM inscripciones i
-                      LEFT JOIN cursos c ON i.curso_id = c.id
-                      LEFT JOIN modulos m ON c.id = m.curso_id
-                      LEFT JOIN clases cl ON m.id = cl.modulo_id
-                      LEFT JOIN progreso_clases pc ON cl.id = pc.clase_id AND pc.usuario_id = $1
-                      LEFT JOIN intentos_simulacro isa ON isa.usuario_id = $1
-             WHERE i.usuario_id = $1 AND i.estado_pago = 'habilitado' AND i.acceso_activo = true`,
+                 (SELECT COUNT(*) FROM inscripciones i WHERE i.usuario_id = $1 AND i.estado_pago = 'habilitado' AND i.acceso_activo = true) AS cursos_inscritos,
+                 (SELECT COUNT(*) FROM progreso_clases pc
+                    JOIN clases cl ON cl.id = pc.clase_id JOIN modulos m ON m.id = cl.modulo_id
+                    JOIN inscripciones i ON i.curso_id = m.curso_id AND i.usuario_id = $1 AND i.estado_pago = 'habilitado' AND i.acceso_activo = true
+                  WHERE pc.usuario_id = $1 AND pc.completada = true) AS total_clases_completadas,
+                 (SELECT COUNT(*) FROM intentos_simulacro isa WHERE isa.usuario_id = $1) AS simulacros_realizados,
+                 (SELECT COALESCE(AVG(isa.puntaje), 0) FROM intentos_simulacro isa WHERE isa.usuario_id = $1 AND isa.puntaje IS NOT NULL) AS promedio_simulacros`,
             [userId]
         )
 

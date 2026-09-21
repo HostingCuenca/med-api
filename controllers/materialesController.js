@@ -1,4 +1,3 @@
-
 // controllers/materialesController.js - CÓDIGO COMPLETO 100%
 const pool = require('../config/database')
 
@@ -306,68 +305,6 @@ const getMaterialDetail = async (req, res) => {
 // =============================================
 // MIS MATERIALES (materiales de cursos inscritos)
 // =============================================
-// const getMisMateriales1 = async (req, res) => {
-//     try {
-//         const userId = req.user?.id
-//
-//         if (!userId) {
-//             return res.status(401).json({
-//                 success: false,
-//                 message: 'Usuario no autenticado'
-//             })
-//         }
-//
-//         // SIGUIENDO LÓGICA DE SIMULACROS: JOIN con inscripciones
-//         const result = await pool.query(
-//             `SELECT m.*, c.titulo as curso_titulo,
-//                 'admin' as autor,
-//                 -- Verificar acceso igual que simulacros
-//                 CASE
-//                     WHEN c.es_gratuito = true THEN 'habilitado'
-//                     WHEN i.estado_pago IS NULL THEN 'no_inscrito'
-//                     ELSE i.estado_pago
-//                 END as estado_acceso
-//             FROM materiales m
-//             JOIN cursos c ON m.curso_id = c.id
-//             LEFT JOIN inscripciones i ON c.id = i.curso_id AND i.usuario_id = $1
-//             WHERE (m.tipo_material = 'curso' OR m.tipo_material IS NULL)
-//                 AND (c.es_gratuito = true OR i.estado_pago = 'habilitado')
-//             ORDER BY m.fecha_creacion DESC`,
-//             [userId]
-//         )
-//
-//         const materiales = result.rows.map(row => ({
-//             ...row,
-//             precio: parseFloat(row.precio) || 0,
-//             puede_acceder: row.estado_acceso === 'habilitado',
-//             tipo_display: getTipoMaterialDisplay(row.tipo_material || 'curso'),
-//             archivo_extension: getFileExtension(row.archivo_url)
-//         }))
-//
-//         res.json({
-//             success: true,
-//             data: {
-//                 materiales,
-//                 estadisticas: {
-//                     total: materiales.length,
-//                     por_curso: materiales.reduce((acc, material) => {
-//                         acc[material.curso_titulo] = (acc[material.curso_titulo] || 0) + 1
-//                         return acc
-//                     }, {}),
-//                     accesibles: materiales.filter(m => m.puede_acceder).length
-//                 }
-//             }
-//         })
-//
-//     } catch (error) {
-//         console.error('Error obteniendo mis materiales:', error)
-//         res.status(500).json({
-//             success: false,
-//             message: 'Error interno del servidor'
-//         })
-//     }
-// }
-
 // =============================================
 // MIS MATERIALES - VERSIÓN MODIFICADA (SOLO CURSOS INSCRITOS)
 // =============================================
@@ -913,94 +850,6 @@ const addToCart = async (req, res) => {
         })
     }
 }
-
-// const deleteMaterials = async (req, res) => {
-//     try {
-//         const { materialIds } = req.body
-//         const userId = req.user?.id
-//
-//         console.log('🗑️ Eliminación masiva de materiales:', materialIds?.length)
-//
-//         if (!userId) {
-//             return res.status(401).json({
-//                 success: false,
-//                 message: 'Usuario no autenticado'
-//             })
-//         }
-//
-//         // Solo admin puede hacer eliminación masiva
-//         const userCheck = await pool.query(
-//             'SELECT tipo_usuario FROM perfiles_usuario WHERE id = $1',
-//             [userId]
-//         )
-//
-//         if (userCheck.rows[0]?.tipo_usuario !== 'admin') {
-//             return res.status(403).json({
-//                 success: false,
-//                 message: 'Solo administradores pueden realizar eliminación masiva'
-//             })
-//         }
-//
-//         if (!materialIds || !Array.isArray(materialIds) || materialIds.length === 0) {
-//             return res.status(400).json({
-//                 success: false,
-//                 message: 'Lista de IDs de materiales es requerida'
-//             })
-//         }
-//
-//         // Verificar cuáles materiales existen
-//         const materialesCheck = await pool.query(
-//             'SELECT id, titulo FROM materiales WHERE id = ANY($1)',
-//             [materialIds]
-//         )
-//
-//         const materialesExistentes = materialesCheck.rows
-//         const idsExistentes = materialesExistentes.map(m => m.id)
-//
-//         if (materialesExistentes.length === 0) {
-//             return res.status(404).json({
-//                 success: false,
-//                 message: 'No se encontraron materiales válidos para eliminar'
-//             })
-//         }
-//
-//         // Limpiar items del carrito que referencien estos materiales
-//         const carritoCleanup = await pool.query(
-//             'DELETE FROM carrito_temporal WHERE material_id = ANY($1)',
-//             [idsExistentes]
-//         )
-//
-//         // Eliminar materiales
-//         const result = await pool.query(
-//             'DELETE FROM materiales WHERE id = ANY($1) RETURNING id, titulo, tipo_material',
-//             [idsExistentes]
-//         )
-//
-//         const eliminados = result.rows.length
-//         const itemsCarritoRemovidos = carritoCleanup.rowCount || 0
-//
-//         console.log(`✅ Eliminación masiva completada: ${eliminados} materiales, ${itemsCarritoRemovidos} items de carrito`)
-//
-//         res.json({
-//             success: true,
-//             message: `${eliminados} materiales eliminados exitosamente`,
-//             data: {
-//                 materiales_eliminados: result.rows,
-//                 total_eliminados: eliminados,
-//                 total_solicitados: materialIds.length,
-//                 items_carrito_removidos: itemsCarritoRemovidos,
-//                 no_encontrados: materialIds.filter(id => !idsExistentes.includes(id))
-//             }
-//         })
-//
-//     } catch (error) {
-//         console.error('Error en eliminación masiva:', error)
-//         res.status(500).json({
-//             success: false,
-//             message: 'Error interno del servidor'
-//         })
-//     }
-// }
 
 const deleteMaterials = async (req, res) => {
     try {
