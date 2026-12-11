@@ -578,12 +578,12 @@ const getAllEnrollments = async (req, res) => {
                 // PRIORIDAD 1: Pendientes primero, luego los más recientes
                 orderBy = ` ORDER BY 
                     CASE WHEN i.estado_pago = 'pendiente' THEN 0 ELSE 1 END,
-                    i.fecha_inscripcion DESC`
+                    i.fecha_inscripcion DESC, i.id`
                 break
 
             case 'recent':
                 // PRIORIDAD 2: Más recientes primero
-                orderBy = ` ORDER BY i.fecha_inscripcion DESC`
+                orderBy = ` ORDER BY i.fecha_inscripcion DESC, i.id`
                 break
 
             case 'all':
@@ -595,7 +595,7 @@ const getAllEnrollments = async (req, res) => {
                         WHEN i.estado_pago = 'habilitado' THEN 1 
                         ELSE 2 
                     END,
-                    i.fecha_inscripcion DESC`
+                    i.fecha_inscripcion DESC, i.id`
                 break
         }
 

@@ -90,6 +90,9 @@ app.use((req, res, next) => {
 // Aplicar CORS del módulo también (doble protección)
 app.use(cors(corsOptions))
 
+// Respuestas JSON comprimidas (gzip) para conexiones lentas
+app.use(require('./middleware/gzip'))
+
 app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 
