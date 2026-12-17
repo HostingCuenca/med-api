@@ -36,7 +36,8 @@ const getCourses = async (req, res) => {
             params.push(`%${search}%`)
         }
 
-        query += ' ORDER BY c.fecha_creacion DESC'
+        // Orden manual del admin; los cursos nuevos (orden NULL) salen primero hasta que se coloquen
+        query += ' ORDER BY c.orden ASC NULLS FIRST, c.fecha_creacion DESC, c.id'
 
         const result = await pool.query(query, params)
 
@@ -466,8 +467,69 @@ const deleteCourse = async (req, res) => {
     }
 }
 
+// =============================================
+// REORDENAR CURSOS (ADMIN)
+// Body: { cursos: [id, id, ...] } con TODOS los cursos activos en el orden deseado
+// =============================================
+const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
+const reorderCourses = async (req, res) => {
+    try {
+        const { cursos } = req.body
+
+        if (!Array.isArray(cursos) || cursos.length === 0 ||
+            !cursos.every(id => typeof id === 'string' && UUID_RE.test(id)) ||
+            new Set(cursos.map(id => id.toLowerCase())).size !== cursos.length) {
+            return res.status(400).json({
+                success: false,
+                message: 'La lista de cursos a ordenar no es válida'
+            })
+        }
+
+        // Una sola sentencia: o se guarda el orden completo o no se guarda nada.
+        // Si la lista no coincide con los cursos activos (otro admin creó o eliminó uno), no actualiza ninguno.
+        const result = await pool.query(
+            `WITH nuevo AS (
+                 SELECT id, posicion::int FROM unnest($1::uuid[]) WITH ORDINALITY AS t(id, posicion)
+             ), coincide AS (
+                 SELECT NOT EXISTS (
+                     SELECT 1 FROM (SELECT id FROM cursos WHERE activo = true) a
+                     FULL JOIN nuevo n ON n.id = a.id
+                     WHERE a.id IS NULL OR n.id IS NULL
+                 ) AS ok
+             )
+             UPDATE cursos c SET orden = n.posicion
+             FROM nuevo n, coincide
+             WHERE c.id = n.id AND coincide.ok
+             RETURNING c.id`,
+            [cursos]
+        )
+
+        if (result.rows.length === 0) {
+            return res.status(409).json({
+                success: false,
+                message: 'La lista de cursos cambió mientras la ordenabas. Vuelve a abrir "Ordenar cursos" e inténtalo de nuevo.'
+            })
+        }
+
+        res.json({
+            success: true,
+            message: 'Orden de los cursos guardado',
+            data: { total: result.rows.length }
+        })
+
+    } catch (error) {
+        console.error('Error reordenando cursos:', error)
+        res.status(500).json({
+            success: false,
+            message: 'Error interno del servidor'
+        })
+    }
+}
+
 module.exports = {
     getCourses,
+    reorderCourses,
     getCourseById,
     createCourse,
     updateCourse,
